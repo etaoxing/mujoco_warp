@@ -393,7 +393,13 @@ def _tendon_constraint_residual(is_sparse: bool):
     elif kind == ConstraintType.LIMIT_TENDON:
       bounds = tendon_range[w % tendon_range.shape[0], cid]
       length = ten_length_in[w, cid]
-      scale = 1.0 if length - bounds[0] < bounds[1] - length else -1.0
+      dist_min = length - bounds[0]
+      dist_max = bounds[1] - length
+      err_min = wp.abs(efc_pos_in[w, row] - dist_min)
+      err_max = wp.abs(efc_pos_in[w, row] - dist_max)
+      second_row = row > 0 and efc_type_in[w, row - 1] == ConstraintType.LIMIT_TENDON and efc_id_in[w, row - 1] == cid
+      is_lower = (err_min < err_max) or ((err_min == err_max) and (not second_row))
+      scale = 1.0 if is_lower else -1.0
       solref = tendon_solref_lim[w % tendon_solref_lim.shape[0], cid]
       solimp = tendon_solimp_lim[w % tendon_solimp_lim.shape[0], cid]
     else:
