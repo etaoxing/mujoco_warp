@@ -12,13 +12,29 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-"""Adjoints for mathematical operations."""
+"""Backward passes for mathematical operations."""
 
 import warp as wp
 
 from mujoco_warp._src import math
+from mujoco_warp._src.warp_util import cache_kernel
 
 wp.set_module_options({"enable_backward": False})
+
+
+@cache_kernel
+def accum_cols(dtype, zero_src: bool = False):
+  """Accumulates 2D array columns from src_out into dst_out, optionally zeroing src_out."""
+  zero = 0.0 if wp.types.type_is_float(dtype) else dtype()
+
+  @wp.kernel(module="unique", enable_backward=False)
+  def kernel(src_out: wp.array2d[dtype], dst_out: wp.array2d[dtype]):
+    w, i = wp.tid()
+    dst_out[w, i] = dst_out[w, i] + src_out[w, i]
+    if wp.static(zero_src):
+      src_out[w, i] = wp.static(zero)
+
+  return kernel
 
 
 @wp.func

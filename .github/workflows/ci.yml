@@ -144,5 +144,4 @@ jobs:
           pip install absl-py
       - name: Run kernel analyzer
         run: |
-          shopt -s globstar
-          python contrib/kernel_analyzer/kernel_analyzer/cli.py mujoco_warp/_src/**/*.py --output=github
+          python contrib/kernel_analyzer/kernel_analyzer/cli.py mujoco_warp/_src/*.py --output=github
