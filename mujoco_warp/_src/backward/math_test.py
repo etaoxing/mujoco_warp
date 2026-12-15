@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-"""Tests for adjoints of mathematical operations."""
+"""Tests for backward passes of mathematical operations."""
 
 import mujoco
 import numpy as np
@@ -22,7 +22,7 @@ from absl.testing import parameterized
 
 from mujoco_warp import test_data
 from mujoco_warp._src import math
-from mujoco_warp._src.bwd import io_bwd
+from mujoco_warp._src.backward import forward as forward_bwd
 
 
 @wp.kernel(enable_backward=False)
@@ -67,7 +67,7 @@ class MathTest(parameterized.TestCase):
     """Initializing adjoints preserves Warp's native square-root overloads."""
     native_sqrt = wp.sqrt
     _, _, m, d = test_data.fixture(xml="<mujoco/>", nconmax=0, njmax=0)
-    io_bwd.create_context(m, d)
+    forward_bwd._create_backward_context(m, d)
     self.assertIs(wp.sqrt, native_sqrt)
     x = wp.array([0.0, 1.0, 4.0], dtype=wp.float16)
     out = wp.full(3, wp.inf, dtype=wp.float16)
